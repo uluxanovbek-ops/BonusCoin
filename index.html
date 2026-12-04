@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>BonusCoin</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #0f172a; color: white; display: flex; flex-direction: column; height: 100vh; justify-content: space-between; overflow: hidden; }
+    .header { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: #1e293b; }
+    .user-info { font-weight: bold; font-size: 16px; }
+    .balance-box { text-align: center; margin-top: 20px; }
+    .balance { font-size: 42px; font-weight: bold; color: #facc15; }
+    .coin-area { display: flex; justify-content: center; align-items: center; flex-grow: 1; }
+    .coin-btn { width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle, #fde047, #eab308, #ca8a04); border: 8px solid #fef08a; font-size: 40px; font-weight: bold; color: #713f12; box-shadow: 0 0 35px rgba(250, 204, 21, 0.5); cursor: pointer; transition: transform 0.08s; user-select: none; }
+    .coin-btn:active { transform: scale(0.93); }
+    .tab-content { display: none; padding: 20px; flex-grow: 1; overflow-y: auto; }
+    .tab-content.active { display: flex; flex-direction: column; }
+    .card { background: #1e293b; padding: 15px; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .btn { background: #3b82f6; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .nav { display: flex; justify-content: space-around; background: #1e293b; padding: 12px 5px; border-top: 1px solid #334155; }
+    .nav-item { text-align: center; font-size: 12px; color: #94a3b8; cursor: pointer; }
+    .nav-item.active { color: #facc15; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="user-info" id="username">👤 Foydalanuvchi</div>
+    <div>⚡ <span id="energy">500</span>/500</div>
+  </div>
+
+  <!-- Asosiy sahifa (Kliker) -->
+  <div id="home" class="tab-content active">
+    <div class="balance-box">
+      <div style="color:#94a3b8; font-size:14px;">Sizning balansingiz</div>
+      <div class="balance" id="score">0</div>
+    </div>
+    <div class="coin-area">
+      <button class="coin-btn" id="tapBtn">BONUS</button>
+    </div>
+  </div>
+
+  <!-- Vazifalar sahifasi -->
+  <div id="tasks" class="tab-content">
+    <h3 style="margin-bottom:15px;">📋 Vazifalar</h3>
+    <div class="card">
+      <div><b>Telegram kanalga obuna</b><br><small style="color:#facc15;">+1,000 tanga</small></div>
+      <button class="btn" onclick="claimTask(1000, this)">Bajarish</button>
+    </div>
+    <div class="card">
+      <div><b>Kunlik bonusni olish</b><br><small style="color:#facc15;">+500 tanga</small></div>
+      <button class="btn" onclick="claimTask(500, this)">Olish</button>
+    </div>
+  </div>
+
+  <!-- Do'stlar sahifasi -->
+  <div id="friends" class="tab-content">
+    <h3 style="margin-bottom:15px;">👥 Do'stlarni taklif qilish</h3>
+    <div class="card">
+      <div>Har bir do'st uchun <b>+2,500 tanga</b> oling!</div>
+    </div>
+    <button class="btn" style="width:100%; padding:14px;" onclick="shareLink()">Havolani ulashish</button>
+  </div>
+
+  <!-- Pastki menyu -->
+  <div class="nav">
+    <div class="nav-item active" onclick="switchTab('home', this)">🪙 Asosiy</div>
+    <div class="nav-item" onclick="switchTab('tasks', this)">📋 Vazifalar</div>
+    <div class="nav-item" onclick="switchTab('friends', this)">👥 Do'stlar</div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    if (tg.initDataUnsafe?.user) {
+      document.getElementById('username').innerText = "👤 " + tg.initDataUnsafe.user.first_name;
+    }
+
+    let score = parseInt(localStorage.getItem('bonus_score')) || 0;
+    let energy = 500;
+    document.getElementById('score').innerText = score.toLocaleString();jdocument.getElementById('tapBtn').addEventListener('click', () => {
+      if (energy > 0) {
+        score += 1;
+        energy -= 1;
+        localStorage.setItem('bonus_score', score);
+        document.getElementById('score').innerText = score.toLocaleString();
+        document.getElementById('energy').innerText = energy;
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      }
+    });
+
+    setInterval(() => {
+      if (energy < 500) {
+        energy += 1;
+        document.getElementById('energy').innerText = energy;
+      }
+    }, 1500);
+
+    function claimTask(amount, btn) {
+      score += amount;
+      localStorage.setItem('bonus_score', score);
+      document.getElementById('score').innerText = score.toLocaleString();
+      btn.innerText = "Bajarildi ✅";
+      btn.disabled = true;
+      btn.style.background = "#16a34a";
+    }
+
+    function shareLink() {
+      const url = "https://t.me!";
+      tg.openTelegramLink(url);
+    }
+
+    function switchTab(tabId, el) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      el.classList.add('active');
+    }
+  </script>
+</body>
+</html>
