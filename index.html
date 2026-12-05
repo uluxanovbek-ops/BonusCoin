@@ -610,20 +610,57 @@
       setTimeout(() => plus.remove(), 800);
     });
 
-    function completeSubTask(key, url) {
+        let taskSteps = {};
+
+    async function completeSubTask(key, url) {
       if (localStorage.getItem(`b_task_${key}`) === 'done') return;
 
-      window.open(url, '_blank');
+      const btn = document.getElementById(`task-${key}`);
+
+      if (!taskSteps[key]) {
+        taskSteps[key] = Date.now();
+        btn.innerText = 'TEKSHIRISH';
+        if (key === 'tg' && tg?.openTelegramLink) {
+          tg.openTelegramLink(url);
+        } else {
+          window.open(url, '_blank');
+        }
+        return;
+      }
+
+      if (key === 'tg') {
+        const BOT_TOKEN = "SIZNING_BOT_TOKENINGIZ";
+        const userId = tg?.initDataUnsafe?.user?.id;
+        if (!userId) return notify("Ilovani Telegram bot ichidan oching!");
+
+        try {
+          const res = await fetch(`https://api.telegram.org/bot${9015163319:AAEwFf-8Nx9Zo-yyN_yeQbyncfO1orCwNvw}/getChatMember?chat_id=@ou_shaxsiy&user_id=${userId}`);
+          const data = await res.json();
+          const status = data?.result?.status;
+
+          if (!data.ok || !["member", "administrator", "creator"].includes(status)) {
+            return notify("Siz hali @ou_shaxsiy kanaliga obuna bo‘lmadingiz! Avval obuna bo‘ling.");
+          }
+        } catch (e) {
+          return notify("Tekshirishda xatolik yuz berdi, qayta urinib ko‘ring.");
+        }
+      } else {
+        const passedSeconds = (Date.now() - taskSteps[key]) / 1000;
+        if (passedSeconds < 15) {
+          return notify("Obuna bo‘lganingiz tasdiqlanmadi! Sahifaga o‘tib obuna bo‘ling va 15 soniyadan keyin tekshiring.");
+        }
+      }
+
       score += 100;
       localStorage.setItem(`b_task_${key}`, 'done');
-
-      const btn = document.getElementById(`task-${key}`);
       btn.innerText = '✅ Bajarildi';
       btn.disabled = true;
 
       saveAndRender();
-      notify("Tabriklaymiz! +100 B-Coin hisobingizga qo‘shildi.");
-    }
+      tg?.HapticFeedback?.notificationOccurred('success');
+      notify("Tabriklaymiz! Obuna tasdiqlandi va +100 B-Coin qo‘shildi.");
+          }
+      
 
     let currentBoost = { platform: 'Instagram', service: 'Video Prasmotr', ratePer1000: 169, link: '', qty: 500 };
 
