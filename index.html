@@ -243,8 +243,8 @@
         <button class="btn-gold" onclick="visitChannel(1, 'https://t.me/bonuscoine')">Obuna bo‘lish</button>
       </div>
       <div class="service-row" style="cursor:default; margin-bottom:14px;">
-        <span style="font-size:14px; font-weight:600;">🔥 Uluxanov UZS</span>
-        <button class="btn-gold" onclick="visitChannel(2, 'https://t.me/uluxanov_uzs')">Obuna bo‘lish</button>
+        <span style="font-size:14px; font-weight:600;">🔥 Shaxsiy kanal </span>
+        <button class="btn-gold" onclick="visitChannel(2, 'https://t.me/uluhanov_uzs')">Obuna bo‘lish</button>
       </div>
       <button class="btn-gold btn-full" onclick="verifySub()">✅ Obunani tekshirish</button>
     </div>
@@ -557,17 +557,35 @@
       visited[num] = true;
       tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
     }
+    async function verifySub() {
+      const BOT_TOKEN = "9015163319:AAEwFf-8Nx9Zo-yyN_yeQbyncfO1orCwNvw";
+      const userId = tg?.initDataUnsafe?.user?.id;
 
-    function verifySub() {
-      if (visited[1] && visited[2]) {
+      if (!userId) {
+        return notify("Ilovani Telegram bot ichidan oching!");
+      }
+
+      const channels = ["@bonuscoine", "@uluhanov_uzs"];
+
+      try {
+        for (const ch of channels) {
+          const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getChatMember?chat_id=${ch}&user_id=${userId}`);
+          const data = await res.json();
+          const status = data?.result?.status;
+
+          if (!data.ok || !["member", "administrator", "creator"].includes(status)) {
+            return notify(`Siz hali ${ch} kanaliga obuna bo‘lmadingiz!`);
+          }
+        }
+
         localStorage.setItem('b_subscribed', 'true');
         document.getElementById('subModal').style.display = 'none';
         tg?.HapticFeedback?.notificationOccurred('success');
-      } else {
-        notify("Iltimos, avval ikkala kanalga ham obuna bo‘ling!");
+      } catch (e) {
+        notify("Tekshirishda xatolik yuz berdi, qayta urinib ko‘ring.");
       }
     }
-
+      
     const coinBtn = document.getElementById('coinBtn');
     coinBtn.addEventListener('pointerdown', (e) => {
       if (earnedToday >= DAILY_MAX) {
