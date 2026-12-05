@@ -558,25 +558,18 @@
       visited[num] = true;
       tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
     }
+        const API_URL = "https://bonuscoine-ape.otabekxatamjanov.workers.dev";
+
     async function verifySub() {
-      const BOT_TOKEN = "9015163319:AAEwFf-8Nx9Zo-yyN_yeQbyncfO1orCwNvw";
       const userId = tg?.initDataUnsafe?.user?.id;
-
-      if (!userId) {
-        return notify("Ilovani Telegram bot ichidan oching!");
-      }
-
-      const channels = ["@bonuscoine", "@uluhanov_uzs"];
+      if (!userId) return notify("Ilovani Telegram bot ichidan oching!");
 
       try {
-        for (const ch of channels) {
-          const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getChatMember?chat_id=${ch}&user_id=${userId}`);
-          const data = await res.json();
-          const status = data?.result?.status;
+        const res = await fetch(`${API_URL}?user_id=${userId}&channels=@bonuscoine,@uluhanov_uzs`);
+        const data = await res.json();
 
-          if (!data.ok || !["member", "administrator", "creator"].includes(status)) {
-            return notify(`Siz hali ${ch} kanaliga obuna bo‘lmadingiz!`);
-          }
+        if (!data.ok) {
+          return notify(`Siz hali ${data.missing || 'kanallarga'} obuna bo‘lmadingiz!`);
         }
 
         localStorage.setItem('b_subscribed', 'true');
@@ -586,7 +579,7 @@
         notify("Tekshirishda xatolik yuz berdi, qayta urinib ko‘ring.");
       }
     }
-      
+
     const coinBtn = document.getElementById('coinBtn');
     coinBtn.addEventListener('pointerdown', (e) => {
       if (earnedToday >= DAILY_MAX) {
@@ -610,7 +603,7 @@
       setTimeout(() => plus.remove(), 800);
     });
 
-        let taskSteps = {};
+    let taskSteps = {};
 
     async function completeSubTask(key, url) {
       if (localStorage.getItem(`b_task_${key}`) === 'done') return;
@@ -629,16 +622,14 @@
       }
 
       if (key === 'tg') {
-        const BOT_TOKEN = "SIZNING_BOT_TOKENINGIZ";
         const userId = tg?.initDataUnsafe?.user?.id;
         if (!userId) return notify("Ilovani Telegram bot ichidan oching!");
 
         try {
-          const res = await fetch(`https://api.telegram.org/bot${9015163319:AAEwFf-8Nx9Zo-yyN_yeQbyncfO1orCwNvw}/getChatMember?chat_id=@ou_shaxsiy&user_id=${userId}`);
+          const res = await fetch(`${API_URL}?user_id=${userId}&channels=@ou_shaxsiy`);
           const data = await res.json();
-          const status = data?.result?.status;
 
-          if (!data.ok || !["member", "administrator", "creator"].includes(status)) {
+          if (!data.ok) {
             return notify("Siz hali @ou_shaxsiy kanaliga obuna bo‘lmadingiz! Avval obuna bo‘ling.");
           }
         } catch (e) {
@@ -659,7 +650,7 @@
       saveAndRender();
       tg?.HapticFeedback?.notificationOccurred('success');
       notify("Tabriklaymiz! Obuna tasdiqlandi va +100 B-Coin qo‘shildi.");
-          }
+      }
       
 
     let currentBoost = { platform: 'Instagram', service: 'Video Prasmotr', ratePer1000: 169, link: '', qty: 500 };
