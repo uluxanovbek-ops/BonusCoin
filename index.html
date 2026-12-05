@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BonusCoin</title>
+<script src="https://telegram.org"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-overlay"></div>
+<canvas id="snow-canvas"></canvas>
+
+<div class="app-container">
+  <div id="view-home" class="view active">
+    <div class="top-bar">
+      <div class="balance-pill">
+        <div class="user-avatar" id="user-avatar">B</div>
+        <span class="balance-text" id="top-balance">0</span>
+        <span class="coin-icon">B</span>
+      </div>
+    </div>
+    <div class="section-header"><h1 class="section-title">Xizmatlar</h1><span class="section-subtitle">Tezkor &amp; Kafolatli</span></div>
+    <div class="glass-card hero-card" onclick="openPlatform('instagram')"><div class="card-left"><div class="platform-icon ig">📸</div><span class="card-label">Instagramda rekka chiqish</span></div><span>›</span></div>
+    <div class="glass-card hero-card" onclick="openPlatform('telegram')"><div class="card-left"><div class="platform-icon tg">✈️</div><span class="card-label">Telegramda rekka chiqish</span></div><span>›</span></div>
+    <div class="glass-card hero-card" onclick="openPlatform('tiktok')"><div class="card-left"><div class="platform-icon tt">🎵</div><span class="card-label">TikTokda rekka chiqish</span></div><span>›</span></div>
+  </div>
+
+  <div id="view-services" class="view">
+    <div class="sub-header"><button class="back-btn" onclick="goHome()">←</button><h2 class="sub-title" id="platform-title"></h2></div>
+    <span class="form-label">Xizmat turini tanlang:</span>
+    <div id="services-list"></div>
+  </div>
+
+  <div id="view-link" class="view">
+    <div class="sub-header"><button class="back-btn" onclick="openPlatform(currentPlatformKey)">←</button><h2 class="sub-title" id="link-service-title"></h2></div>
+    <label class="form-label" id="link-prompt-label"></label>
+    <input type="url" id="order-link-input" class="glass-input" />
+    <button class="primary-btn" onclick="proceedToQuantity()">Davom etish →</button>
+  </div>
+
+  <div id="view-quantity" class="view">
+    <div class="sub-header"><button class="back-btn" onclick="showView('view-link',true)">←</button><h2 class="sub-title" id="qty-service-title"></h2></div>
+    <div class="info-box"><div style="font-weight:700" id="preview-platform-label"></div><div class="link-preview-url" id="preview-url-text"></div></div>
+    <div class="info-box">
+      <div class="qty-header"><div><div style="font-weight:700" id="qty-box-name"></div><div style="font-size:13px;margin-top:4px" id="qty-rate-text"></div></div><div style="font-size:13px;opacity:.7" id="qty-min-text"></div></div>
+      <div class="qty-controls"><button class="qty-step-btn" onclick="changeQty(-100)">-100</button><div class="qty-display" id="qty-current-val">500</div><button class="qty-step-btn" onclick="changeQty(100)">+100</button></div>
+      <div class="preset-row" id="preset-buttons"></div>
+    </div>
+    <div class="info-box">
+      <div class="summary-row"><span class="summary-label">Xizmat</span><span class="summary-val" id="sum-service"></span></div>
+      <div class="summary-row"><span class="summary-label">Miqdor</span><span class="summary-val" id="sum-qty"></span></div>
+      <div class="summary-row divider"><span class="summary-label">Jami</span><span class="summary-val"><span id="sum-total">0</span><span class="coin-icon">B</span></span></div>
+      <div class="summary-row"><span class="summary-label">Balansingiz</span><span class="summary-val"><span id="sum-balance">0</span><span class="coin-icon">B</span></span></div>
+    </div>
+    <button id="submit-order-btn" class="primary-btn" onclick="submitOrder()">Buyurtma berish 🚀</button>
+  </div>
+
+  <div id="view-tab" class="view"></div>
+</div>
+
+<div id="subscribe-modal-backdrop" class="modal-backdrop">
+  <div class="success-modal">
+    <div style="font-size:36px;margin-bottom:10px">📢</div>
+    <h3 style="font-size:20px;margin-bottom:8px">Kanalga Obuna Bo'ling</h3>
+    <p style="font-size:13px;opacity:.8;margin-bottom:16px">Ilovadan to'liq foydalanish uchun rasmiy kanallarga obuna bo'ling:</p>
+    <div class="channel-card"><div><b>BonusCoin Rasmiy</b><div style="font-size:12px;opacity:.6">@bonuscoine</div></div><button class="join-btn" id="btn-ch-1" onclick="openChannelLink(1,'bonuscoine')">A'zo bo'lish →</button></div>
+    <div class="channel-card"><div><b>Uluxanov UZS</b><div style="font-size:12px;opacity:.6">@uluxanov_uzs</div></div><button class="join-btn" id="btn-ch-2" onclick="openChannelLink(2,'uluxanov_uzs')">A'zo bo'lish →</button></div>
+    <button class="verify-btn" onclick="verifySubscriptions()">✅ Obuna Bo'ldim / Tekshirish</button>
+    <div id="sub-error-msg" style="color:#fca5a5;font-size:12px;margin-top:8px;display:none">Iltimos, avval ikkala kanalga ham a'zo bo'ling!</div>
+  </div>
+</div>
+
+<div id="success-modal-backdrop" class="modal-backdrop">
+  <div class="success-modal">
+    <div style="font-size:40px;margin-bottom:8px">🎉</div>
+    <h3 style="font-size:20px;margin-bottom:16px">Buyurtmangiz qabul qilindi!</h3>
+    <div style="text-align:left;margin-bottom:18px">
+      <div class="summary-row"><span class="summary-label">Xizmat</span><span class="summary-val" id="modal-service"></span></div>
+      <div class="summary-row"><span class="summary-label">Buyurtma</span><span class="summary-val" id="modal-order-id"></span></div>
+      <div class="summary-row"><span class="summary-label">Miqdor</span><span class="summary-val" id="modal-qty"></span></div>
+      <div class="summary-row"><span class="summary-label">Narx</span><span class="summary-val"><span id="modal-price"></span><span class="coin-icon">B</span></span></div>
+      <div style="margin-top:8px"><div class="summary-label">Havola</div><div class="link-preview-url" id="modal-link"></div></div>
+    </div>
+    <button class="primary-btn" onclick="closeSuccessModal()">Yopish</button>
+  </div>
+</div>
+
+<div class="bottom-nav-wrapper" id="bottom-nav">
+  <div class="snow-cap"></div>
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('home',this)"><span>🚀</span><span>BOOST</span></div>
+    <div class="nav-item" onclick="switchTab('tasks',this)"><span class="red-dot" id="tasks-dot"></span><span>☑️</span><span>VAZIFALAR</span></div>
+    <div class="nav-item" onclick="switchTab('gift',this)"><span>🎁</span><span>SOVG'A</span></div>
+    <div class="nav-item" onclick="switchTab('auction',this)"><span>⚖️</span><span>AUKSION</span></div>
+    <div class="nav-item" onclick="switchTab('profile',this)"><span>👤</span><span>PROFIL</span></div>
+  </nav>
+</div>
+
+<script src="app.js"></script>
+</body>
+                                                                          </html>
+  
