@@ -5,9 +5,11 @@ from aiogram.filters import CommandStart
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 from aiohttp import web
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "")
-WEBAPP_URL = "https://github.io"
-PHOTO_URL = "https://githubusercontent.com"file_000000005ad482109484ba2b209f42b6.png
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")  
+WEBAPP_URL = "https://" + "uluxanovbek-ops.github.io/BonusCoin/"
+PHOTO_URL = "https://raw.githubusercontent.com" + "uluxanovbek-ops/BonusCoin/main/"
+PHOTO_URL += "file_000000005ad482109484ba2b209f42b.png"
+
 GUIDE_URL = "https://t.me/bonuscoine"
 
 bot = Bot(token=BOT_TOKEN)
@@ -49,4 +51,5 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+    
   
