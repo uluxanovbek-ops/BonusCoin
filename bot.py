@@ -7,7 +7,7 @@ from aiohttp import web
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 WEBAPP_URL = "https://github.io"
-PHOTO_URL = "https://githubusercontent.com"
+PHOTO_URL = "https://githubusercontent.com"file_000000005ad482109484ba2b209f42b6.png
 GUIDE_URL = "https://t.me/bonuscoine"
 
 bot = Bot(token=BOT_TOKEN)
